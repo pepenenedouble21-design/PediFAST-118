@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a70">
+<meta name="description" content="Calcolatore pediatrico basato sulle formule riportate nella scheda fornita.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Calcolatore pediatrico</title>
+<style>
+:root{--navy:#102d52;--blue:#075db5;--green:#126b45;--bg:#eef2f7;--ink:#101b2b;--muted:#46566b;--line:#cbd5e1;--red:#a11d1d;--amber:#805300}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:var(--navy);color:white;padding:12px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+header h1{font-size:21px;margin:0 0 2px;letter-spacing:.01em}header p{margin:0;font-size:13px;opacity:.95}
+main{max-width:900px;margin:auto;padding:10px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;box-shadow:0 1px 4px #1020400a}
+h2{font-size:19px;margin:0 0 10px;color:var(--navy)}h3{font-size:16px;margin:14px 0 7px}
+label{display:block;font-weight:750;margin-bottom:6px;font-size:17px}
+input{width:100%;font:inherit;font-size:30px;font-weight:750;padding:12px;border:2px solid #7890aa;border-radius:10px;background:white;color:var(--ink);min-height:60px}
+input:focus{outline:3px solid #1769aa33;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.weight{margin-top:10px;background:#e8f2ff;border:2px solid #9bbce2;border-radius:10px;padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weight small{display:block;color:var(--navy);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.weight strong{font-size:36px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.item{padding:10px 0;border-bottom:1px solid var(--line);min-height:64px}.item:last-child{border:0}
+.name{font-weight:800;font-size:16px;line-height:1.25}.formula{font-size:13px;color:var(--muted);margin-top:3px}
+.value{text-align:right;font-weight:850;font-size:23px;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.value small{display:block;font-size:12px;color:var(--muted);font-weight:650}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{background:#edf3fa;border:1px solid var(--line);border-radius:10px;padding:12px}.tile span{display:block;font-size:13px;color:var(--muted);font-weight:700}.tile strong{font-size:24px;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#edf3f9;color:var(--navy)}td:last-child{text-align:right;font-weight:700}
+.notice{border-left:4px solid #b7791f;background:#fff8e8;padding:12px;border-radius:8px;font-size:13px}
+.danger{border-left:4px solid var(--red);background:#fff0f0;padding:12px;border-radius:8px;font-size:13px}
+button{border:0;border-radius:10px;background:var(--navy);color:white;padding:15px;font:inherit;font-size:17px;font-weight:800;width:100%;min-height:54px;margin-top:9px;touch-action:manipulation}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 18px 25px}
+@media(min-width:700px){main{padding:16px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols .card{margin-bottom:0}.airway-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.airway-panel{min-width:0}} @media(max-width:699px){.airway-grid{display:grid;grid-template-columns:1fr;gap:10px}} .airway-card{border:2px solid #7890aa;background:#fff}.airway-card>h2{font-size:21px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #d5dfeb}.airway-panel{background:#f4f7fb;border:1px solid #cbd5e1;border-radius:10px;padding:12px}.airway-panel h3{font-size:17px;color:var(--navy);font-weight:850;margin:0 0 8px}.igel-panel .tile{background:#e8f2ff;border:2px solid #9bbce2}.airway-panel table{font-size:15px}.airway-panel th,.airway-panel td{padding:10px 7px} @media(max-width:420px){body{font-size:16px}.card{padding:12px}.value{font-size:21px}.name{font-size:15px}.two{gap:7px}.tile{padding:9px}.airway-panel{padding:10px}}
+@media print{header{position:static}.card{break-inside:avoid}button{display:none}body{background:white}}
+
+.editor-section{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.editor-section h3{color:var(--navy);margin:8px 0}
+.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.editor-field label{font-size:13px;margin:0 0 4px}
+.editor-field input{font-size:17px;font-weight:600;min-height:42px;padding:8px}
+.editor-row{border:1px solid var(--line);border-radius:9px;padding:10px;margin:9px 0;background:#f8fafc}
+.editor-row .editor-grid{margin-top:8px}
+.editor-row button{font-size:14px;min-height:40px;padding:8px;margin-top:8px}
+summary{list-style-position:inside}
+
+</style>
+</head>
+<body>
+<header><h1>Calcolatore pediatrico</h1><p>Consultazione rapida · verificare sempre il protocollo locale</p></header>
+<main>
+<section class="card">
+<h2>ETÀ E PESO</h2>
+<label for="age">Età in anni (da 1 a 14; ammesse frazioni)</label>
+<input id="age" type="number" inputmode="decimal" min="1" max="14" step="0.1" value="1" autocomplete="off">
+<div class="hint">L’età viene utilizzata per i calcoli delle vie aeree. Formula del peso indicativo riportata nella scheda: (anni + 4) × 2.</div>
+<label for="weightInput" style="margin-top:12px">Peso effettivo del bambino in kg (facoltativo)</label>
+<input id="weightInput" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="" placeholder="Lascia vuoto per usare il peso indicativo" autocomplete="off">
+<div class="weight"><small>Peso indicativo dalla formula</small><strong id="estimatedWeight">10,00 kg</strong></div>
+<div class="hint">Se lasci vuoto il campo, dosaggi ed energia vengono calcolati sul peso indicativo dalla formula. Se inserisci il peso effettivo, tutti i calcoli basati sui kg useranno quest’ultimo.</div>
+</section>
+<div id="results" aria-live="polite">
+<div class="cols">
+<section class="card"><h2>DOSAGGI</h2><div id="meds"></div></section>
+<section class="card"><h2>ENERGIA</h2><div id="energy"></div></section>
+</div>
+<section class="card airway-card">
+  <h2>PRESIDI PER LE VIE AEREE</h2>
+  <div class="airway-grid">
+    <div class="airway-panel"><h3>TUBO ENDOTRACHEALE</h3><div id="airway"></div></div>
+    <div class="airway-panel igel-panel"><h3>DISPOSITIVO I-GEL</h3><div id="igel"></div></div>
+  </div>
+</section>
+</div>
+
+<section class="card" id="customizer">
+  <h2>PERSONALIZZA I PARAMETRI</h2>
+  <p class="hint">Le modifiche vengono salvate solo su questo dispositivo e browser. Non cambiano la versione originale pubblicata.</p>
+  <div class="notice"><strong>Modalità personalizzata</strong><br>Quando modifichi e salvi un parametro, i risultati vengono ricalcolati e compare un avviso. Verifica ogni modifica con protocolli aggiornati e personale sanitario qualificato.</div>
+  <details style="margin-top:12px">
+    <summary style="font-weight:800;cursor:pointer;padding:8px 0">Apri editor di dosaggi, formule e tabelle</summary>
+    <div id="editorContent"></div>
+    <button id="saveSettings" type="button">Salva parametri personalizzati</button>
+    <button id="resetSettings" type="button" style="background:#526174">Ripristina parametri originali</button>
+    <button id="exportSettings" type="button" style="background:#126b45">Esporta configurazione</button>
+    <label for="importSettings" style="margin-top:12px">Importa una configurazione JSON</label>
+    <input id="importSettings" type="file" accept=".json,application/json" style="font-size:16px;min-height:auto">
+    <p class="hint">L'esportazione crea una copia delle impostazioni personalizzate. L'importazione sostituisce quelle attive su questo dispositivo.</p>
+  </details>
+  <p id="customStatus" class="hint" aria-live="polite"></p>
+</section>
+
+<section class="card danger"><strong>ATTENZIONE — uso clinico</strong><br>
+Questa applicazione esegue calcoli matematici sulle formule della scheda. I limiti visualizzati per i farmaci e per l’energia dello shock sono impostazioni richieste dall’utente e NON costituiscono limiti clinici verificati. Non verifica indicazioni, concentrazioni, diluizioni, intervalli, controindicazioni o appropriatezza per il singolo paziente. Non usare come unica base per decisioni o somministrazioni in emergenza. Verificare ogni risultato con protocolli pediatrici locali aggiornati, prescrizione e personale sanitario qualificato. L’app non è stata validata clinicamente.
+</section>
+<button id="reset" type="button">Ripristina · 1 anno</button>
+<button id="print" type="button" style="background:#526174">Stampa / Salva PDF</button>
+</main>
+<footer>Versione dimostrativa · Limiti inseriti su richiesta · Non validata per uso clinico</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const one = n => Number(n).toLocaleString('it-IT',{maximumFractionDigits:2});
+const STORAGE_KEY = 'calcolatorePediatricoPersonalizzatoV2';
+
+// Configurazione originale incorporata nell'app. Il pannello utente lavora su una copia locale.
+const DEFAULT_CONFIG = {
+  weight: { ageMin:1, ageMax:14, offset:4, multiplier:2 },
+  medications: [
+    {name:'Liquidi', formula:'10 ml/kg', coefficient:10, cap:null, unit:'ml', capText:''},
+    {name:'Adrenalina aerosol (pura)', formula:'peso ÷ 4 · limite impostato: 5 fiale', coefficient:0.25, cap:5, unit:'fiale', capText:'massimo 5'},
+    {name:'Adrenalina IM (pura)', formula:'0,01 ml/kg · massimo 0,5 ml', coefficient:0.01, cap:0.5, unit:'ml', capText:'massimo 0,5'},
+    {name:'Adrenalina EV (1 fl + 9 ml SF)', formula:'0,1 ml/kg · massimo 10 ml', coefficient:0.1, cap:10, unit:'ml', capText:'massimo 10'},
+    {name:'Adenosina (1 fl + 4 ml SF)', formula:'0,1 ml/kg · massimo 6 ml', coefficient:0.1, cap:6, unit:'ml', capText:'massimo 6'},
+    {name:'Amiodarone (puro)', formula:'0,1 ml/kg · massimo 6 ml', coefficient:0.1, cap:6, unit:'ml', capText:'massimo 6'},
+    {name:'Atropina (pura)', formula:'0,02 ml/kg · massimo 0,5 ml', coefficient:0.02, cap:0.5, unit:'ml', capText:'massimo 0,5'},
+    {name:'Glucosio 5%', formula:'4 ml/kg', coefficient:4, cap:null, unit:'ml', capText:''},
+    {name:'Acido tranexamico (puro) — limite inferiore', formula:'0,15 ml/kg · massimo 10 ml', coefficient:0.15, cap:10, unit:'ml', capText:'massimo 10'},
+    {name:'Acido tranexamico (puro) — limite superiore', formula:'0,2 ml/kg · massimo 10 ml', coefficient:0.2, cap:10, unit:'ml', capText:'massimo 10'}
+  ],
+  energy: {
+    shockCoefficient:4, shockCap:200,
+    cveFirstCoefficient:1, cveSecondCoefficient:2
+  },
+  airway: {
+    ageDivisor:4, cuffOffset:3.5, uncuffOffset:4, depthMultiplier:3
+  },
+  igelBands: [
+    {lo:2,hi:5,label:'1'},
+    {lo:5,hi:12,label:'1,5'},
+    {lo:10,hi:25,label:'2'},
+    {lo:25,hi:35,label:'2,5'},
+    {lo:30,hi:60,label:'3'},
+    {lo:50,hi:90,label:'4'}
+  ]
+};
+
+function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+let config = clone(DEFAULT_CONFIG);
+let customized = false;
+
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function num(value, fallback=0){
+  const n = Number(String(value).replace(',','.'));
+  return Number.isFinite(n) ? n : fallback;
+}
+function row(name, formula, result, unit){
+  return `<div class="item grid"><div><div class="name">${escapeHTML(name)}</div><div class="formula">${escapeHTML(formula)}</div></div><div class="value">${fmt(result)}<small>${escapeHTML(unit)}</small></div></div>`;
+}
+function loadSettings(){
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved){ config = JSON.parse(saved); customized = true; }
+  } catch(e) { config = clone(DEFAULT_CONFIG); customized = false; }
+}
+function status(){
+  $('age').min = config.weight.ageMin;
+  $('age').max = config.weight.ageMax;
+  const ageLabel = document.querySelector('label[for="age"]');
+  if(ageLabel) ageLabel.textContent = `Età in anni (da ${config.weight.ageMin} a ${config.weight.ageMax}; ammesse frazioni)`;
+  $('customStatus').textContent = customized
+    ? 'ATTENZIONE: sono attivi parametri personalizzati salvati su questo dispositivo.'
+    : 'Sono attivi i parametri originali incorporati nell’app.';
+}
+function update(){
+  const raw = $('age').value.trim(), age = Number(raw);
+  const weightRaw = $('weightInput').value.trim();
+  const ageValid = raw!=='' && Number.isFinite(age) && age>=config.weight.ageMin && age<=config.weight.ageMax;
+  const estimated = ageValid ? (age+config.weight.offset)*config.weight.multiplier : NaN;
+  const manualWeightEntered = weightRaw !== '';
+  const manualWeight = Number(weightRaw);
+  const manualWeightValid = manualWeightEntered && Number.isFinite(manualWeight) && manualWeight>0 && manualWeight<=200;
+  const w = manualWeightEntered ? manualWeight : estimated;
+  const weightValid = Number.isFinite(w) && w>0 && w<=200;
+  $('estimatedWeight').textContent = Number.isFinite(estimated) ? fmt(estimated)+' kg' : '—';
+
+  if(!ageValid || !weightValid || (manualWeightEntered && !manualWeightValid)){
+    $('meds').innerHTML='<div class="notice">'+(!ageValid ? `Inserire un’età compresa tra ${config.weight.ageMin} e ${config.weight.ageMax} anni.` : (manualWeightEntered && !manualWeightValid ? 'Il peso effettivo deve essere maggiore di zero e non superiore a 200 kg.' : 'Peso indicativo non valido.'))+'</div>';
+    $('energy').innerHTML=''; $('airway').innerHTML=''; $('igel').innerHTML='';
+    return;
+  }
+
+  $('meds').innerHTML = config.medications.map(m => {
+    const rawResult = w * num(m.coefficient);
+    const result = m.cap === null || m.cap === '' || m.cap === undefined ? rawResult : Math.min(rawResult, num(m.cap));
+    const unit = m.capText ? `${m.unit} · ${m.capText}` : m.unit;
+    return row(m.name, m.formula, result, unit);
+  }).join('');
+
+  const e = config.energy;
+  const shock = w * num(e.shockCoefficient);
+  $('energy').innerHTML =
+    `<div class="two">
+      <div class="tile"><span>SHOCK · ${escapeHTML(one(e.shockCoefficient))} J/kg · massimo ${escapeHTML(one(e.shockCap))} J</span><strong>${fmt(Math.min(shock,num(e.shockCap)))} J</strong></div>
+      <div class="tile"><span>CVE · ${escapeHTML(one(e.cveFirstCoefficient))} J/kg</span><strong>${fmt(w*num(e.cveFirstCoefficient))} J</strong></div>
+      <div class="tile"><span>CVE · ${escapeHTML(one(e.cveSecondCoefficient))} J/kg</span><strong>${fmt(w*num(e.cveSecondCoefficient))} J</strong></div>
+    </div>`;
+
+  const a = config.airway;
+  const cuff = age/num(a.ageDivisor,4)+num(a.cuffOffset);
+  const uncuff = age/num(a.ageDivisor,4)+num(a.uncuffOffset);
+  $('airway').innerHTML=`<table><thead><tr><th>Parametro</th><th>Cuffia</th><th>No cuffia</th></tr></thead><tbody>
+    <tr><td>Misura tubo (mm)</td><td><strong>${fmt(cuff)}</strong></td><td><strong>${fmt(uncuff)}</strong></td></tr>
+    <tr><td>Profondità alle labbra (cm) · misura × ${escapeHTML(one(a.depthMultiplier))}</td><td><strong>${fmt(cuff*num(a.depthMultiplier))}</strong></td><td><strong>${fmt(uncuff*num(a.depthMultiplier))}</strong></td></tr></tbody></table>
+    <div class="hint">Valori calcolati con le formule attualmente attive. Verificare sempre il protocollo locale.</div>`;
+
+  const matches = config.igelBands.filter(b=>w>=num(b.lo)&&w<=num(b.hi));
+  const size = matches.length===1 ? matches[0].label : (matches.length>1 ? 'Fasce sovrapposte: '+matches.map(b=>b.label).join(' / ') : 'Non definita dalla tabella');
+  const bandText = config.igelBands.map(b=>`${one(b.lo)}–${one(b.hi)}`).join(', ');
+  $('igel').innerHTML=`<div class="tile"><span>Fascia di peso della scheda</span><strong>${escapeHTML(size)}</strong><div class="hint">Peso calcolato: ${fmt(w)} kg · fasce attive: ${escapeHTML(bandText)}. Se le fasce si sovrappongono, l'app segnala l'ambiguità senza scegliere al posto dell'operatore. Verificare le istruzioni del dispositivo e il protocollo locale.</div></div>`;
+}
+function field(label, value, path, type='text', step='any'){
+  return `<div class="editor-field"><label>${escapeHTML(label)}</label><input data-path="${escapeHTML(path)}" type="${type}" value="${escapeHTML(value ?? '')}" ${type==='number' ? `step="${step}"` : ''}></div>`;
+}
+function renderEditor(){
+  let s = '';
+  s += `<div class="editor-section"><h3>Peso indicativo e intervallo di età</h3><div class="editor-grid">
+    ${field('Età minima (anni)',config.weight.ageMin,'weight.ageMin','number','0.1')}
+    ${field('Età massima (anni)',config.weight.ageMax,'weight.ageMax','number','0.1')}
+    ${field('Addendo età',config.weight.offset,'weight.offset','number','0.01')}
+    ${field('Moltiplicatore',config.weight.multiplier,'weight.multiplier','number','0.01')}
+  </div></div>`;
+
+  s += `<div class="editor-section"><h3>Dosaggi e limiti</h3><p class="hint">Ogni risultato è calcolato come peso × coefficiente, con eventuale limite massimo.</p><div id="medEditor">`;
+  config.medications.forEach((m,i)=>{
+    s += `<div class="editor-row"><strong>Voce ${i+1}</strong><div class="editor-grid">
+      ${field('Nome',m.name,`medications.${i}.name`)}
+      ${field('Formula descrittiva',m.formula,`medications.${i}.formula`)}
+      ${field('Coefficiente × kg',m.coefficient,`medications.${i}.coefficient`,'number','0.0001')}
+      ${field('Limite massimo (vuoto = nessuno)',m.cap ?? '',`medications.${i}.cap`,'number','0.01')}
+      ${field('Unità risultato',m.unit,`medications.${i}.unit`)}
+      ${field('Testo limite',m.capText,`medications.${i}.capText`)}
+    </div><button type="button" class="remove-med" data-index="${i}" style="background:#8b2525">Elimina questa voce</button></div>`;
+  });
+  s += `</div><button type="button" id="addMed" style="background:#075db5">Aggiungi voce di dosaggio</button></div>`;
+
+  s += `<div class="editor-section"><h3>Energia</h3><div class="editor-grid">
+    ${field('Shock: J/kg',config.energy.shockCoefficient,'energy.shockCoefficient','number','0.01')}
+    ${field('Shock: massimo J',config.energy.shockCap,'energy.shockCap','number','0.1')}
+    ${field('CVE primo livello: J/kg',config.energy.cveFirstCoefficient,'energy.cveFirstCoefficient','number','0.01')}
+    ${field('CVE secondo livello: J/kg',config.energy.cveSecondCoefficient,'energy.cveSecondCoefficient','number','0.01')}
+  </div></div>`;
+
+  s += `<div class="editor-section"><h3>Tubo endotracheale</h3><div class="editor-grid">
+    ${field('Divisore età',config.airway.ageDivisor,'airway.ageDivisor','number','0.01')}
+    ${field('Offset con cuffia',config.airway.cuffOffset,'airway.cuffOffset','number','0.01')}
+    ${field('Offset senza cuffia',config.airway.uncuffOffset,'airway.uncuffOffset','number','0.01')}
+    ${field('Moltiplicatore profondità',config.airway.depthMultiplier,'airway.depthMultiplier','number','0.01')}
+  </div></div>`;
+
+  s += `<div class="editor-section"><h3>Tabella I-GEL</h3><div id="igelEditor">`;
+  config.igelBands.forEach((b,i)=>{
+    s += `<div class="editor-row"><strong>Fascia ${i+1}</strong><div class="editor-grid">
+      ${field('Peso minimo (kg)',b.lo,`igelBands.${i}.lo`,'number','0.1')}
+      ${field('Peso massimo (kg)',b.hi,`igelBands.${i}.hi`,'number','0.1')}
+      ${field('Misura I-GEL',b.label,`igelBands.${i}.label`)}
+    </div><button type="button" class="remove-band" data-index="${i}" style="background:#8b2525">Elimina fascia</button></div>`;
+  });
+  s += `</div><button type="button" id="addBand" style="background:#075db5">Aggiungi fascia I-GEL</button></div>`;
+  $('editorContent').innerHTML = s;
+
+  $('editorContent').querySelectorAll('[data-path]').forEach(input=>{
+    input.addEventListener('change',()=>{
+      const parts = input.dataset.path.split('.');
+      let target = config;
+      for(let i=0;i<parts.length-1;i++) target = target[parts[i]];
+      const key = parts[parts.length-1];
+      if(input.type==='number'){
+        target[key] = input.value.trim()==='' ? null : num(input.value);
+      } else target[key] = input.value;
+    });
+  });
+  $('addMed').addEventListener('click',()=>{
+    config.medications.push({name:'Nuova voce',formula:'coefficiente × kg',coefficient:0,cap:null,unit:'unità',capText:''});
+    renderEditor();
+  });
+  $('addBand').addEventListener('click',()=>{
+    config.igelBands.push({lo:0,hi:0,label:'Nuova misura'});
+    renderEditor();
+  });
+  $('editorContent').querySelectorAll('.remove-med').forEach(btn=>btn.addEventListener('click',()=>{
+    config.medications.splice(Number(btn.dataset.index),1); renderEditor();
+  }));
+  $('editorContent').querySelectorAll('.remove-band').forEach(btn=>btn.addEventListener('click',()=>{
+    config.igelBands.splice(Number(btn.dataset.index),1); renderEditor();
+  }));
+}
+function save(){
+  // Validazione strutturale minima: impedisce configurazioni palesemente inutilizzabili.
+  if(!config.weight || num(config.weight.multiplier)<=0 || num(config.airway.ageDivisor)<=0 ||
+     !Array.isArray(config.medications) || !Array.isArray(config.igelBands)){
+    alert('Configurazione non valida: controlla i campi numerici obbligatori.'); return;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(config));
+    customized = true; status(); update();
+    alert('Parametri personalizzati salvati su questo dispositivo.');
+  } catch(e){ alert('Impossibile salvare le impostazioni in questo browser.'); }
+}
+$('saveSettings').addEventListener('click',save);
+$('resetSettings').addEventListener('click',()=>{
+  if(!confirm('Ripristinare tutti i parametri originali incorporati nell’app?')) return;
+  config = clone(DEFAULT_CONFIG); customized = false;
+  localStorage.removeItem(STORAGE_KEY); renderEditor(); status(); update();
+});
+$('exportSettings').addEventListener('click',()=>{
+  const blob = new Blob([JSON.stringify(config,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href=url; a.download='configurazione-calcolatore-pediatrico.json'; a.click(); URL.revokeObjectURL(url);
+});
+$('importSettings').addEventListener('change',async event=>{
+  const file=event.target.files[0]; if(!file) return;
+  try {
+    const imported=JSON.parse(await file.text());
+    if(!imported.weight || !Array.isArray(imported.medications) || !imported.energy || !imported.airway || !Array.isArray(imported.igelBands)) throw new Error('schema');
+    config=imported; renderEditor(); save();
+  } catch(e){ alert('File non valido o struttura non riconosciuta.'); }
+  event.target.value='';
+});
+
+$('age').addEventListener('input',update);
+$('weightInput').addEventListener('input',update);
+$('reset').addEventListener('click',()=>{$('age').value='1';$('weightInput').value='';update();});
+$('print').addEventListener('click',()=>window.print());
+
+loadSettings();
+renderEditor();
+status();
+update();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+
+</body></html>

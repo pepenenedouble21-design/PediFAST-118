@@ -1,0 +1,25 @@
+CALCOLATORE PEDIATRICO — VERSIONE PERSONALIZZABILE
+
+PUBBLICAZIONE SU GITHUB PAGES
+1. Crea un repository GitHub (preferibilmente privato per conservare il sorgente originale).
+2. Carica nel repository tutti i contenuti di questa cartella: index.html, manifest.webmanifest, sw.js, icons/.
+3. Per pubblicare con GitHub Pages, abilita Pages nelle impostazioni del repository e scegli il branch/cartella corretti.
+   Nota: GitHub Pages richiede che il repository sia pubblico nei piani che non supportano Pages da repository privati.
+4. Apri l'URL HTTPS pubblicato almeno una volta online su ciascun dispositivo.
+5. Android: Chrome > menu > Installa app / Aggiungi a schermata Home.
+   iPhone/iPad: Safari > Condividi > Aggiungi alla schermata Home.
+   Computer: usa l'opzione Installa del browser, se disponibile.
+
+PERSONALIZZAZIONE
+- Apri "Personalizza i parametri" per modificare formula del peso, intervallo d'età, voci di dosaggio, coefficienti, limiti, energia, formule del tubo e fasce I-GEL.
+- Puoi aggiungere/eliminare voci di dosaggio e fasce I-GEL.
+- Premi "Salva parametri personalizzati": i dati restano nel localStorage del browser/dispositivo.
+- "Ripristina parametri originali" ricarica i valori originali incorporati in questo file.
+- Puoi esportare/importare la configurazione JSON per trasferire le impostazioni.
+- Le impostazioni non vengono sincronizzate tra dispositivi e non modificano il file sorgente su GitHub.
+
+LIMITI DI PROTEZIONE
+La separazione protegge l'originale dalle modifiche effettuate tramite l'interfaccia utente: le personalizzazioni sono salvate localmente. Non è una protezione crittografica: chi può accedere al codice pubblicato può scaricare o modificare una copia. Per mantenere il sorgente sotto il tuo controllo, conserva il repository originale privato e pubblica solo la build destinata agli utenti.
+
+AVVERTENZA CLINICA
+Le formule e i valori iniziali sono stati mantenuti dal file fornito e non sono stati validati clinicamente. Le modifiche dell'utente possono alterare i risultati. Non usare l'app come unica base per decisioni o somministrazioni in emergenza; verificare ogni parametro con protocolli pediatrici locali aggiornati e personale sanitario qualificato.
